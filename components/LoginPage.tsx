@@ -87,6 +87,26 @@ const LoginPage: React.FC<LoginPageProps> = ({ onLoginSuccess, users, setUsers }
     }
   };
 
+  const openDemo = () => {
+    const demoEmail = 'portfolio-demo@example.invalid';
+    setUsers(prev => prev.some(u => u.email === demoEmail) ? prev : [...prev, {email: demoEmail, name: 'Portfolio Demo'}]);
+    try {
+      const key = 'transactions_' + demoEmail;
+      if (!localStorage.getItem(key)) {
+        const date = new Date().toISOString().slice(0, 10);
+        localStorage.setItem(key, JSON.stringify([
+          {id:'demo-1',type:'income',category:'Salary',amount:45000,date,note:'Synthetic salary'},
+          {id:'demo-2',type:'expense',category:'Rent',amount:12000,date,note:'Synthetic rent'},
+          {id:'demo-3',type:'expense',category:'Food',amount:2400,date,note:'Synthetic groceries'},
+          {id:'demo-4',type:'expense',category:'Travel',amount:1800,date,note:'Synthetic commute'},
+          {id:'demo-5',type:'expense',category:'Shopping',amount:950,date,note:'Synthetic purchase'}
+        ]));
+        localStorage.setItem('budget_' + demoEmail, JSON.stringify({amount:20000,period:'monthly'}));
+      }
+    } catch { /* Storage may be unavailable; open an empty workspace. */ }
+    onLoginSuccess(demoEmail);
+  };
+
   return (
     <div className="flex items-center justify-center min-h-screen">
       <div className="w-full max-w-md p-8 space-y-6 bg-white dark:bg-gray-800 rounded-xl shadow-lg">
@@ -98,9 +118,13 @@ const LoginPage: React.FC<LoginPageProps> = ({ onLoginSuccess, users, setUsers }
             </svg>
             <h1 className="text-3xl font-bold text-gray-800 dark:text-white">SpendSense</h1>
           </div>
-          <p className="text-gray-500 dark:text-gray-400">Welcome! Please sign in or create an account.</p>
+          <p className="text-gray-500 dark:text-gray-400">Explore a local expense tracking prototype.</p>
         </div>
 
+        <div className="space-y-2">
+          <button type="button" onClick={openDemo} className="w-full rounded-lg bg-blue-600 text-white font-semibold py-3 px-4 hover:bg-blue-700">Open demo workspace →</button>
+          <p className="text-xs text-gray-500 dark:text-gray-400">Synthetic sample transactions. No account required. This browser-local prototype does not provide production authentication; do not enter real credentials or sensitive financial data.</p>
+        </div>
         <div className="flex border-b border-gray-200 dark:border-gray-700">
             <button
                 onClick={() => { setIsLoginView(true); setError(''); }}
@@ -184,21 +208,21 @@ const LoginPage: React.FC<LoginPageProps> = ({ onLoginSuccess, users, setUsers }
                 <svg className="w-5 h-5 mr-2" viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
                     <path fill="#4285F4" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l8.35 6.51C12.73 13.72 17.94 9.5 24 9.5z"></path><path fill="#34A853" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6.02C43.51 38.07 46.98 32.07 46.98 24.55z"></path><path fill="#FBBC05" d="M10.91 28.73c-1.3-3.92-1.3-8.19 0-12.11l-8.35-6.51C.91 14.12 0 18.88 0 24c0 5.12.91 9.88 2.56 14.27l8.35-6.54z"></path><path fill="#EA4335" d="M24 48c6.48 0 11.93-2.13 15.89-5.82l-7.73-6.02c-2.15 1.45-4.92 2.3-8.16 2.3-6.06 0-11.27-4.22-13.09-9.97l-8.35 6.51C6.51 42.62 14.62 48 24 48z"></path><path fill="none" d="M0 0h48v48H0z"></path>
                 </svg>
-                Continue with Google
+                Simulate Google sign-in
             </button>
             <button
                 type="button" onClick={handleAppleLogin}
                 className="w-full flex items-center justify-center py-2 px-4 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm text-sm font-medium text-gray-700 dark:text-gray-200 bg-white dark:bg-gray-700 hover:bg-gray-50 dark:hover:bg-gray-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-colors"
             >
                 <svg className="w-5 h-5 mr-2" viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg"><path d="M18.82 17.54C17.75 18.6 16.53 20 14.82 20C13.11 20 12.55 18.99 11.18 18.99C9.81 18.99 9.25 20 7.54 20C5.83 20 4.61 18.6 3.54 17.54C1.6 15.62 1.12 11.66 2.87 9.1C3.76 7.8 5.18 7 6.89 7C8.6 7 9.16 8.01 10.53 8.01C11.9 8.01 12.46 7 14.24 7C15.95 7 16.92 7.8 17.81 9.1C19.32 11.23 19.58 14.6 18.82 17.54ZM13.82 4.99C13.82 3.81 14.7 3 15.82 3C16.94 3 17.82 3.81 17.82 4.99C17.82 6.17 16.94 6.98 15.82 6.98C14.7 6.98 13.82 6.17 13.82 4.99Z"/></svg>
-                Continue with Apple
+                Simulate Apple sign-in
             </button>
             <button
                 type="button" onClick={handleBiometricLogin}
                 className="w-full flex items-center justify-center py-2 px-4 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm text-sm font-medium text-gray-700 dark:text-gray-200 bg-white dark:bg-gray-700 hover:bg-gray-50 dark:hover:bg-gray-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-colors"
             >
                 <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 11c0 3.517-1.009 6.799-2.753 9.571m-3.44-2.04l.054-.09A13.916 13.916 0 008 11a4 4 0 118 0c0 1.017-.07 2.019-.203 3m-2.118 6.844A21.88 21.88 0 0015.171 17m3.839 1.132c.645-2.246.99-4.659.99-7.132A8 8 0 008 4a8 8 0 00-8 8c0 2.472.345 4.886.99 7.132m20.02 0a21.88 21.88 0 00-3.84-1.132M4 17c.645-2.246.99-4.659.99-7.132a8 8 0 018-8 8 8 0 018 8c0 2.472-.345 4.886-.99 7.132" /></svg>
-                Continue with Biometrics
+                Simulate biometric sign-in
             </button>
         </div>
 
