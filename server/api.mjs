@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import { GoogleGenAI } from '@google/genai';
 import { validateTransactions } from './validation.mjs';
+import { formatInsights } from './insights.mjs';
 
 const PORT = Number(process.env.PORT || process.env.API_PORT || 8787);
 const API_KEY = process.env.GEMINI_API_KEY;
@@ -72,10 +73,6 @@ const server = createServer(async (request, response) => {
     return send(response, 404, { error: 'Not found.' });
   }
 
-  if (!API_KEY) {
-    return send(response, 503, { error: 'AI analysis is not configured on the server.' });
-  }
-
   const ip = request.socket.remoteAddress || 'unknown';
   if (isRateLimited(ip)) {
     return send(response, 429, { error: 'Too many analysis requests. Please wait a minute and try again.' });
@@ -94,6 +91,8 @@ const server = createServer(async (request, response) => {
       ...(typeof note === 'string' ? { note: note.slice(0, 300) } : {}),
     }));
 
+    if (!API_KEY) return send(response, 200, { analysis: formatInsights(safeTransactions), mode: 'calculated' });
+    try {
     const ai = new GoogleGenAI({ apiKey: API_KEY });
     const prompt = [
       'You are SpendSense, a helpful personal budgeting assistant.',
@@ -108,7 +107,10 @@ const server = createServer(async (request, response) => {
       model: 'gemini-2.5-flash',
       contents: prompt,
     });
-    return send(response, 200, { analysis: result.text || 'No analysis was returned.' });
+    return send(response, 200, result.text ? { analysis: result.text, mode: 'ai' } : { analysis: formatInsights(safeTransactions), mode: 'calculated' });
+    } catch {
+      return send(response, 200, { analysis: formatInsights(safeTransactions), mode: 'calculated' });
+    }
   } catch (error) {
     const status = Number.isInteger(error?.status) ? error.status : 500;
     if (status === 413 || status === 400) {
