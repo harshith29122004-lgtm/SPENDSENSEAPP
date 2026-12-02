@@ -1,6 +1,13 @@
 # SpendSense — Personal Expense Manager
 
-SpendSense is a React and TypeScript expense-management prototype. It provides a dashboard for recording income and expenses, reviewing transactions, setting a budget, viewing category/monthly charts, and requesting AI-generated spending insights.
+> **[▶ Open SpendSense demo](https://harshith-spendsense.onrender.com/)** · [Engineering case studies](https://harshith29122004-lgtm.github.io/portfolio/#work) · [Automated checks](https://github.com/harshith29122004-lgtm/SPENDSENSEAPP/actions)
+>
+> Open the one-click sample workspace and inspect transactions, budgets and calculated insights. Synthetic data only; browser-local prototype authentication.
+
+[![Actual browser capture of SpendSense](https://raw.githubusercontent.com/harshith29122004-lgtm/portfolio/main/assets/screenshots/spendsense.webp)](https://harshith-spendsense.onrender.com/)
+
+
+SpendSense is a React and TypeScript expense-management prototype. It provides a dashboard for recording income and expenses, reviewing transactions, setting a budget, viewing category/monthly charts, and requesting calculated spending insights and optional AI analysis.
 
 > **Prototype and privacy notice:** This is not a production financial application. User profiles, login state, passwords, budgets, and transactions are stored in browser local storage. Passwords are not securely hashed and there is no server-side authentication or authorization. The social/biometric login flows are demonstrations, not real identity-provider or WebAuthn authentication. Do not use real passwords, sensitive financial information, or customer data.
 
