@@ -1,8 +1,11 @@
 import { createServer } from 'node:http';
+import { readFile } from 'node:fs/promises';
+import { fileURLToPath } from 'node:url';
+import path from 'node:path';
 import { GoogleGenAI } from '@google/genai';
 import { validateTransactions } from './validation.mjs';
 
-const PORT = Number(process.env.API_PORT || 8787);
+const PORT = Number(process.env.PORT || process.env.API_PORT || 8787);
 const API_KEY = process.env.GEMINI_API_KEY;
 const WINDOW_MS = 60_000;
 const MAX_REQUESTS = 20;
@@ -54,6 +57,17 @@ const server = createServer(async (request, response) => {
     return send(response, 200, { status: 'ok' });
   }
 
+  if (request.method === 'GET' && !request.url.startsWith('/api/')) {
+    const pathname = new URL(request.url, 'http://localhost').pathname;
+    const asset = pathname === '/' ? 'index.html' : pathname.startsWith('/assets/') && /^\/assets\/[a-zA-Z0-9_.-]+$/.test(pathname) ? pathname.slice(1) : null;
+    if (!asset) return send(response, 404, { error: 'Not found.' });
+    try {
+      const data = await readFile(path.join(fileURLToPath(new URL('../dist/', import.meta.url)), asset));
+      const mime = { '.html':'text/html; charset=utf-8', '.js':'text/javascript; charset=utf-8', '.css':'text/css; charset=utf-8', '.svg':'image/svg+xml', '.png':'image/png', '.woff2':'font/woff2' };
+      response.writeHead(200, { 'Content-Type': mime[path.extname(asset)] || 'application/octet-stream', 'X-Content-Type-Options':'nosniff' });
+      return response.end(data);
+    } catch { return send(response, 404, { error: 'Not found.' }); }
+  }
   if (request.method !== 'POST' || request.url !== '/api/analyze-expenses') {
     return send(response, 404, { error: 'Not found.' });
   }
@@ -105,6 +119,6 @@ const server = createServer(async (request, response) => {
   }
 });
 
-server.listen(PORT, '127.0.0.1', () => {
+server.listen(PORT, process.env.PORT ? '0.0.0.0' : '127.0.0.1', () => {
   console.log(`SpendSense API listening on http://127.0.0.1:${PORT}`);
 });
