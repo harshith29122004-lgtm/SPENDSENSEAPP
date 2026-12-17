@@ -32,3 +32,12 @@ test('rejects unsupported types and categories', () => {
 test('rejects excessively long notes', () => {
   assert.equal(validateTransactions([{ ...valid, note: 'x'.repeat(301) }]).ok, false);
 });
+
+test('rejects invalid calendar dates and non-text notes', () => {
+  for (const date of ['', 'not-a-date', '2026-02-30', '2026-13-01']) {
+    assert.equal(validateTransactions([{ ...valid, date }]).ok, false);
+  }
+  assert.equal(validateTransactions([{ ...valid, note: { text: 'invalid' } }]).ok, false);
+  assert.equal(validateTransactions([{ ...valid, date: '2024-02-29' }]).ok, true);
+  assert.equal(validateTransactions([{ ...valid, date: '2026-10-30T12:00:00Z' }]).ok, true);
+});
