@@ -26,7 +26,7 @@ const SpendSenseApp: React.FC<SpendSenseAppProps> = ({ currentUserEmail, onLogou
   const [filters, setFilters] = useState<FilterState>({ type: 'all', category: 'all', dateFrom: '', dateTo: '' });
 
   const handleAddTransaction = (transaction: Omit<Transaction, 'id'>) => {
-    setTransactions(prev => [...prev, { ...transaction, id: Date.now().toString() }]);
+    setTransactions(prev => [...prev, { ...transaction, id: crypto.randomUUID() }]);
   };
 
   const handleUpdateTransaction = (updatedTransaction: Transaction) => {
@@ -97,6 +97,22 @@ const SpendSenseApp: React.FC<SpendSenseAppProps> = ({ currentUserEmail, onLogou
       .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
   }, [transactions, filters]);
   
+  const exportTransactions = () => {
+    // Escape CSV fields and neutralize spreadsheet formula prefixes.
+    const cell = (value: unknown) => {
+      const raw = String(value ?? '');
+      const safe = /^[\s]*[=+@-]/.test(raw) ? "'" + raw : raw;
+      return '"' + safe.replace(/"/g, '""') + '"';
+    };
+    const rows = [['Date', 'Type', 'Category', 'Amount', 'Note'], ...filteredAndSortedTransactions.map(t => [t.date,t.type,t.category,t.amount,t.note || ''])];
+    const url = URL.createObjectURL(new Blob([rows.map(row => row.map(cell).join(',')).join('\r\n')], {type: 'text/csv;charset=utf-8'}));
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'spendsense-transactions.csv';
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  };
+
   const handleSetBudget = useCallback((amount: number) => {
       setBudget(prev => ({...prev, amount}));
   }, [setBudget]);
@@ -110,6 +126,9 @@ const SpendSenseApp: React.FC<SpendSenseAppProps> = ({ currentUserEmail, onLogou
         onNavigateToProfile={() => setCurrentView('profile')}
       />
       <main className="container mx-auto p-4 md:p-6 lg:p-8">
+        <div className="mb-5 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-900 dark:bg-gray-800 dark:text-blue-100 dark:border-gray-600" role="note">
+          {currentUserEmail === 'portfolio-demo@example.invalid' ? 'Sample workspace: synthetic transactions, stored locally in this browser.' : 'Local workspace: records are stored in this browser.'} Do not enter sensitive financial data.
+        </div>
         {currentView === 'dashboard' ? (
           <>
             <Dashboard
@@ -121,6 +140,9 @@ const SpendSenseApp: React.FC<SpendSenseAppProps> = ({ currentUserEmail, onLogou
               budget={budget}
               onSetBudget={handleSetBudget}
             />
+            <div className="flex justify-end mt-6 mb-2">
+              <button type="button" onClick={exportTransactions} disabled={!filteredAndSortedTransactions.length} className="rounded-lg border border-gray-300 bg-white dark:bg-gray-800 px-4 py-2 text-sm font-medium disabled:opacity-50">Export filtered transactions (CSV)</button>
+            </div>
             <TransactionList 
               transactions={filteredAndSortedTransactions} 
               filters={filters}
