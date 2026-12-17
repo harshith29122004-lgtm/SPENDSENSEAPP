@@ -21,15 +21,17 @@ const Header: React.FC<HeaderProps> = ({ onAddTransaction, onShowAnalysis, onLog
         <div className="flex items-center space-x-2">
           <button
             onClick={onShowAnalysis}
-            className="hidden sm:flex items-center px-3 py-2 bg-purple-500 text-white rounded-lg hover:bg-purple-600 focus:outline-none focus:ring-2 focus:ring-purple-500 focus:ring-opacity-50 transition-colors"
+            aria-label="Spending insights"
+            className="flex items-center px-3 py-2 bg-purple-500 text-white rounded-lg hover:bg-purple-600 focus:outline-none focus:ring-2 focus:ring-purple-500 focus:ring-opacity-50 transition-colors"
           >
             <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 mr-2" viewBox="0 0 20 20" fill="currentColor">
               <path fillRule="evenodd" d="M11.3 1.046A1 1 0 0112 2v5h4a1 1 0 01.82 1.573l-7 10A1 1 0 018 18v-5H4a1 1 0 01-.82-1.573l7-10a1 1 0 011.12-.38z" clipRule="evenodd" />
             </svg>
-            AI Insights
+            <span className="hidden sm:inline">Spending insights</span>
           </button>
            <button
             onClick={onAddTransaction}
+            aria-label="Add New"
             className="flex items-center px-3 py-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-opacity-50 transition-colors"
           >
             <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 mr-0 sm:mr-2" viewBox="0 0 20 20" fill="currentColor">

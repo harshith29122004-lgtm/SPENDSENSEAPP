@@ -118,7 +118,7 @@ const LoginPage: React.FC<LoginPageProps> = ({ onLoginSuccess, users, setUsers }
             </svg>
             <h1 className="text-3xl font-bold text-gray-800 dark:text-white">SpendSense</h1>
           </div>
-          <p className="text-gray-500 dark:text-gray-400">Explore a local expense tracking prototype.</p>
+          <p className="text-gray-500 dark:text-gray-400">Track transactions, budgets and spending trends in a local workspace.</p>
         </div>
 
         <div className="space-y-2">
@@ -229,8 +229,7 @@ const LoginPage: React.FC<LoginPageProps> = ({ onLoginSuccess, users, setUsers }
         {isLoginView && (
           <div className="text-center text-sm text-gray-500 dark:text-gray-400">
               <p>No account yet? Switch to "Sign Up".</p>
-              <p>For a quick demo, try:</p>
-              <p>Email: <strong>user@example.com</strong> / Pass: <strong>password123</strong></p>
+              <p>Use the sample workspace above to explore without an account.</p>
           </div>
         )}
       </div>
